@@ -67,8 +67,6 @@ module.exports = grammar({
   ],
 
   supertypes: $ => [
-    $._simple_statement,
-    $._compound_statement,
     $.expression,
     $.primary_expression,
     $.pattern,
@@ -94,7 +92,7 @@ module.exports = grammar({
         $.function_definition,
         $.python_function_definition,
       ),
-      choice(/\r?\n/, '\0'),
+      choice(/\r?\n/, eof()),
     )),
 
     variable_assignment: $ => seq(
