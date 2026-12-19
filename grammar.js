@@ -62,6 +62,7 @@ module.exports = grammar({
     $._expressions,
     $._left_hand_side,
     $.keyword_identifier,
+    $._recipe_identifier,
 
     $._dotted_identifier,
   ],
@@ -81,6 +82,9 @@ module.exports = grammar({
         $.inherit_directive,
         $.inherit_configuration_directive,
         $.include_directive,
+        $.include_all_directive,
+        $.addpylib_directive,
+        $.addfragments_directive,
         $.require_directive,
         $.export_statement,
         $.overrides_statement,
@@ -96,7 +100,7 @@ module.exports = grammar({
     )),
 
     variable_assignment: $ => seq(
-      choice($.identifier, $.concatenation),
+      choice($._recipe_identifier, $.concatenation),
       optional(choice(
         $.variable_flag,
         $.variable_expansion,
@@ -163,25 +167,50 @@ module.exports = grammar({
       '"',
     ),
 
-    include_directive: $ => seq(
-      'include',
-      alias(repeat1(choice(
-        token(prec(-1, /[^"$\{\}\s]+/)),
-        $.variable_expansion,
-      )), $.include_path),
+    include_directive: $ => seq('include', $._include_path),
+
+    include_all_directive: $ => seq('include_all', $._include_path),
+
+    require_directive: $ => seq('require', $._include_path),
+
+    addpylib_directive: $ => seq(
+      'addpylib',
+      $._include_path,
+      $._directive_argument,
     ),
 
-    require_directive: $ => seq(
-      'require',
-      alias(repeat1(choice(
-        token(prec(-1, /[^"$\{\}\s]+/)),
-        $.variable_expansion,
-      )), $.include_path),
+    addfragments_directive: $ => seq(
+      'addfragments',
+      $._include_path,
+      $._directive_argument,
+      $._directive_argument,
+      $._directive_argument,
     ),
+
+    _directive_argument: $ => seq(
+      token.immediate(/[ \t]+/),
+      $._dotted_identifier,
+    ),
+
+    // Keep plain paths visible to error recovery when an argument is missing.
+    _include_path: $ => choice(
+      alias($._path_text, $.include_path),
+      alias($._compound_path, $.include_path),
+    ),
+
+    _compound_path: $ => choice(
+      $.variable_expansion,
+      seq(
+        choice($._path_text, $.variable_expansion),
+        repeat1(choice($._path_text, $.variable_expansion)),
+      ),
+    ),
+
+    _path_text: _ => token(prec(-1, /[^"$\{\}\s]+/)),
 
     export_statement: $ => seq(
       'export',
-      choice($.identifier, $.variable_assignment),
+      choice($._recipe_identifier, $.variable_assignment),
     ),
 
     overrides_statement: $ => seq(
@@ -246,7 +275,7 @@ module.exports = grammar({
 
     function_definition: $ => seq(
       optional('fakeroot'),
-      $.identifier,
+      $._recipe_identifier,
       optional($.override),
       '(',
       ')',
@@ -300,13 +329,19 @@ module.exports = grammar({
     ...pythonCode,
 
     concatenation: $ => prec(-1, seq(
-      choice($.identifier, $.variable_expansion, $._dotted_identifier),
+      choice($._recipe_identifier, $.variable_expansion, $._dotted_identifier),
       repeat1(seq(
         $._concat,
         choice($.identifier, $.variable_expansion, $._dotted_identifier),
       )),
       optional($._concat),
     )),
+
+    // These directives can also start assignments and function definitions.
+    _recipe_identifier: $ => choice(
+      $.identifier,
+      alias(choice('include_all', 'addpylib', 'addfragments'), $.identifier),
+    ),
 
     identifier: _ => /[a-zA-Z0-9_-]+/,
     _dotted_identifier: $ => alias(/[.a-zA-Z0-9_-]+/, $.identifier),

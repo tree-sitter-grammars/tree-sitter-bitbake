@@ -3,6 +3,9 @@
 [
   "inherit"
   "include"
+  "include_all"
+  "addpylib"
+  "addfragments"
   "require"
   "export"
   "import"

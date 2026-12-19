@@ -32,6 +32,18 @@
               },
               {
                 "type": "SYMBOL",
+                "name": "include_all_directive"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "addpylib_directive"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "addfragments_directive"
+              },
+              {
+                "type": "SYMBOL",
                 "name": "require_directive"
               },
               {
@@ -95,7 +107,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "identifier"
+              "name": "_recipe_identifier"
             },
             {
               "type": "SYMBOL",
@@ -436,32 +448,21 @@
           "value": "include"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "REPEAT1",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "TOKEN",
-                  "content": {
-                    "type": "PREC",
-                    "value": -1,
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[^\"$\\{\\}\\s]+"
-                    }
-                  }
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "variable_expansion"
-                }
-              ]
-            }
-          },
-          "named": true,
-          "value": "include_path"
+          "type": "SYMBOL",
+          "name": "_include_path"
+        }
+      ]
+    },
+    "include_all_directive": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "include_all"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_include_path"
         }
       ]
     },
@@ -473,34 +474,145 @@
           "value": "require"
         },
         {
+          "type": "SYMBOL",
+          "name": "_include_path"
+        }
+      ]
+    },
+    "addpylib_directive": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "addpylib"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_include_path"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_directive_argument"
+        }
+      ]
+    },
+    "addfragments_directive": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "addfragments"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_include_path"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_directive_argument"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_directive_argument"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_directive_argument"
+        }
+      ]
+    },
+    "_directive_argument": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "PATTERN",
+            "value": "[ \\t]+"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_dotted_identifier"
+        }
+      ]
+    },
+    "_include_path": {
+      "type": "CHOICE",
+      "members": [
+        {
           "type": "ALIAS",
           "content": {
-            "type": "REPEAT1",
-            "content": {
+            "type": "SYMBOL",
+            "name": "_path_text"
+          },
+          "named": true,
+          "value": "include_path"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_compound_path"
+          },
+          "named": true,
+          "value": "include_path"
+        }
+      ]
+    },
+    "_compound_path": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "variable_expansion"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "TOKEN",
-                  "content": {
-                    "type": "PREC",
-                    "value": -1,
-                    "content": {
-                      "type": "PATTERN",
-                      "value": "[^\"$\\{\\}\\s]+"
-                    }
-                  }
+                  "type": "SYMBOL",
+                  "name": "_path_text"
                 },
                 {
                   "type": "SYMBOL",
                   "name": "variable_expansion"
                 }
               ]
+            },
+            {
+              "type": "REPEAT1",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_path_text"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "variable_expansion"
+                  }
+                ]
+              }
             }
-          },
-          "named": true,
-          "value": "include_path"
+          ]
         }
       ]
+    },
+    "_path_text": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": -1,
+        "content": {
+          "type": "PATTERN",
+          "value": "[^\"$\\{\\}\\s]+"
+        }
+      }
     },
     "export_statement": {
       "type": "SEQ",
@@ -514,7 +626,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "identifier"
+              "name": "_recipe_identifier"
             },
             {
               "type": "SYMBOL",
@@ -805,7 +917,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "identifier"
+          "name": "_recipe_identifier"
         },
         {
           "type": "CHOICE",
@@ -6255,7 +6367,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "identifier"
+                "name": "_recipe_identifier"
               },
               {
                 "type": "SYMBOL",
@@ -6310,6 +6422,37 @@
           }
         ]
       }
+    },
+    "_recipe_identifier": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "include_all"
+              },
+              {
+                "type": "STRING",
+                "value": "addpylib"
+              },
+              {
+                "type": "STRING",
+                "value": "addfragments"
+              }
+            ]
+          },
+          "named": true,
+          "value": "identifier"
+        }
+      ]
     },
     "identifier": {
       "type": "PATTERN",
@@ -6447,6 +6590,7 @@
     "_expressions",
     "_left_hand_side",
     "keyword_identifier",
+    "_recipe_identifier",
     "_dotted_identifier"
   ],
   "supertypes": [

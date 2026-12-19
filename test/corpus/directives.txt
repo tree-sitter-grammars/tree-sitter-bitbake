@@ -1,0 +1,97 @@
+==================
+Include files from all layers
+==================
+include_all conf/distro/include/maintainers.inc
+include_all ${LAYERDIR}/conf/common.inc
+---
+(recipe
+  (include_all_directive
+    (include_path))
+  (include_all_directive
+    (include_path
+      (variable_expansion
+        (identifier)))))
+
+==================
+Add a Python library
+==================
+addpylib ${LAYERDIR}/lib mylayer
+---
+(recipe
+  (addpylib_directive
+    (include_path
+      (variable_expansion
+        (identifier)))
+    (identifier)))
+
+==================
+Add configuration fragments
+==================
+addfragments conf/fragments OE_FRAGMENTS OE_FRAGMENTS_METADATA_VARS OE_FRAGMENTS_BUILTIN
+---
+(recipe
+  (addfragments_directive
+    (include_path)
+    (identifier)
+    (identifier)
+    (identifier)))
+
+==================
+Directive names used as identifiers
+==================
+include_all = "a"
+export addpylib
+addfragments${SUFFIX} = "b"
+addpylib () {
+}
+---
+(recipe
+  (variable_assignment
+    (identifier)
+    (literal (string (string_content))))
+  (export_statement
+    (identifier))
+  (variable_assignment
+    (concatenation
+      (identifier)
+      (variable_expansion (identifier)))
+    (literal (string (string_content))))
+  (function_definition
+    (identifier)))
+
+==================
+Missing include path
+==================
+include_all
+---
+(recipe
+  (include_all_directive
+    (MISSING include_path)))
+
+==================
+Keep unseparated suffixes in the path
+==================
+addpylib ${BASE}lib my.package
+addfragments ${BASE}fragments FOO.X FOO.M FOO.B
+---
+(recipe
+  (addpylib_directive
+    (include_path
+      (variable_expansion (identifier)))
+    (identifier))
+  (addfragments_directive
+    (include_path
+      (variable_expansion (identifier)))
+    (identifier)
+    (identifier)
+    (identifier)))
+
+==================
+A path suffix is not a namespace
+==================
+addpylib ${BASE}lib
+---
+(recipe
+  (ERROR
+    (include_path
+      (variable_expansion (identifier)))))
